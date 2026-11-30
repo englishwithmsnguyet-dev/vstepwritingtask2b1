@@ -1174,9 +1174,7 @@ function markOutlineCompleted(typeId, outlineIdx) {
     }
 
     const outlines = recitationOutlines[typeId] || [];
-    const userClass = getUserClass();
-    const isRestricted = ['CB211', 'CB213', 'ONB103'].includes(userClass);
-    const requiredCount = (isRestricted && typeId === 'cause-effect') ? 4 : outlines.length;
+    const requiredCount = outlines.length;
     if (outlines.length > 0 && completed[typeId].length >= requiredCount) {
         markEssayCompleted(typeId);
     }
@@ -1689,11 +1687,8 @@ function markEssayCompleted(id) {
 
 function updateGlobalProgress() {
     const completed = getCompletedEssays();
-    const userClass = getUserClass();
-    const isRestricted = ['CB211', 'CB213', 'ONB103'].includes(userClass);
-    const total = isRestricted ? 2 : 4;
-    const validCompleted = isRestricted ? completed.filter(id => id === 'adv-disadv' || id === 'cause-effect') : completed;
-    const count = validCompleted.length;
+    const total = 4;
+    const count = completed.length;
     const percent = Math.round((count / total) * 100);
 
     // Update Sidebar progress
@@ -2522,25 +2517,10 @@ function getUserClass() {
 }
 
 function isTypeLocked(typeId) {
-    if (isTeacherUser()) return false;
-    const userClass = getUserClass();
-    if (['CB211', 'CB213', 'ONB103'].includes(userClass)) {
-        return (typeId === 'opinion' || typeId === 'discussion');
-    }
     return false;
 }
 
 function isOutlineLocked(typeId, outlineIndex) {
-    if (isTeacherUser()) return false;
-    const userClass = getUserClass();
-    if (['CB211', 'CB213', 'ONB103'].includes(userClass)) {
-        if (typeId === 'cause-effect') {
-            return outlineIndex >= 4; // First 4 outlines (indices 0, 1, 2, 3) are unlocked: Nguyên nhân & Giải pháp, Nguyên nhân & Ảnh hưởng, Ảnh hưởng & Giải pháp, Chỉ Nguyên nhân
-        }
-        if (typeId === 'opinion' || typeId === 'discussion') {
-            return true;
-        }
-    }
     return false;
 }
 
