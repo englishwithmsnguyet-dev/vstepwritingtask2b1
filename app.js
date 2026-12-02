@@ -1688,8 +1688,11 @@ function markEssayCompleted(id) {
 
 function updateGlobalProgress() {
     const completed = getCompletedEssays();
-    const total = 4;
-    const count = completed.length;
+    const userClass = getUserClass();
+    const isDiscussionLocked = !isTeacherUser() && ['CB211', 'ONB103'].includes(userClass);
+    const total = isDiscussionLocked ? 3 : 4;
+    const validCompleted = isDiscussionLocked ? completed.filter(id => id !== 'discussion') : completed;
+    const count = validCompleted.length;
     const percent = Math.round((count / total) * 100);
 
     // Update Sidebar progress
@@ -1710,7 +1713,9 @@ function updateGlobalProgress() {
         if (count === 0) {
             dashStatus.textContent = "Chưa hoàn thành dạng bài nào. Hãy bắt đầu học tập!";
         } else if (count >= total) {
-            dashStatus.textContent = "🎉 TUYỆT VỜI! Bạn đã xuất sắc chinh phục tất cả 4 dạng luận VSTEP Writing Task 02!";
+            dashStatus.textContent = isDiscussionLocked
+                ? "🎉 TUYỆT VỜI! Bạn đã xuất sắc hoàn thành cả 3 dạng luận được mở cho lớp của mình!"
+                : "🎉 TUYỆT VỜI! Bạn đã xuất sắc chinh phục tất cả 4 dạng luận VSTEP Writing Task 02!";
         } else {
             dashStatus.textContent = `Đã chinh phục ${count}/${total} dạng bài. Hãy tiếp tục nhiệm vụ tiếp theo!`;
         }
@@ -2516,10 +2521,20 @@ function getUserClass() {
 }
 
 function isTypeLocked(typeId) {
+    if (isTeacherUser()) return false;
+    const userClass = getUserClass();
+    if (['CB211', 'ONB103'].includes(userClass)) {
+        return typeId === 'discussion';
+    }
     return false;
 }
 
 function isOutlineLocked(typeId, outlineIndex) {
+    if (isTeacherUser()) return false;
+    const userClass = getUserClass();
+    if (['CB211', 'ONB103'].includes(userClass)) {
+        return typeId === 'discussion';
+    }
     return false;
 }
 
@@ -2611,7 +2626,7 @@ function renderNav() {
             }
             if (isTypeLocked(type.id)) {
                 const userClass = getUserClass();
-                showToast(`🔒 Dạng luận này tạm thời chưa mở cho lớp ${userClass || 'của bạn'}. Lớp hiện mở Dạng 01 và 4 dàn ý đầu của Dạng 02!`, 'warning');
+                showToast(`🔒 Dạng luận này tạm thời chưa mở cho lớp ${userClass || 'của bạn'}. Lớp hiện mở Dạng 01, Dạng 02 và Dạng 03!`, 'warning');
                 return;
             }
             selectEssayType(type.id);
@@ -2726,7 +2741,7 @@ function setupVariantTabs(container, itemSelector = '.outline-variant', defaultP
 function selectEssayType(id) {
     if (isTypeLocked(id)) {
         const userClass = getUserClass();
-        showToast(`🔒 Dạng luận này tạm thời chưa mở cho lớp ${userClass || 'của bạn'}. Lớp hiện mở Dạng 01 và 4 dàn ý đầu của Dạng 02!`, 'warning');
+        showToast(`🔒 Dạng luận này tạm thời chưa mở cho lớp ${userClass || 'của bạn'}. Lớp hiện mở Dạng 01, Dạng 02 và Dạng 03!`, 'warning');
         return;
     }
     activeEssayTypeId = id;
