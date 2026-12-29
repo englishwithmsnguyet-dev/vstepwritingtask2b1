@@ -2903,7 +2903,6 @@ document.addEventListener('DOMContentLoaded', () => {
             "Hứa Đình Nghi",
             "Võ Thị Bảo Ngọc",
             "Lê Tiến Phát",
-            "Nguyễn Hoàng Thông",
             "Trần Hoàng Thông",
             "Nguyễn Kim Tiền",
             "Lê Thị Bảo Trân",
